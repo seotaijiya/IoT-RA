@@ -1,0 +1,13 @@
+[project]
+name = "iot-ra"
+version = "1.0.0"
+description = "Lightweight on-device deep learning for D2D resource allocation (training, export, MCU verification)"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24", "pyyaml>=6", "torch>=2.1"]
+
+[project.optional-dependencies]
+export = ["tensorflow-cpu>=2.15"]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["iot_ra"]

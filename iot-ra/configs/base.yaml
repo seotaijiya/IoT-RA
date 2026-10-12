@@ -1,0 +1,73 @@
+# =============================================================================
+# Base configuration.  Every value here is what the original Fig_7_* scripts
+# actually used (not what the TII manuscript text said -- see README, section
+# "Paper vs. code").  Override any key on the command line with
+#     --set key=value --set nested.key=value
+# =============================================================================
+
+# ---- system model -----------------------------------------------------------
+N: 20                 # number of D2D pairs
+K: 10                 # number of channels (= number of CUEs)
+area_m: 200.0         # D x D square, BS at the centre
+d2d_max_dist_m: 200.0 # receiver is uniform in a disc of this radius around its transmitter
+min_dist_m: 3.0       # distance floor
+pl_slope_db: 38.0     # path loss = pl_const_db + pl_slope_db * log10(d)  -> exponent 3.8
+pl_const_db: 34.5
+tx_max_mw: 1.0        # P_M = 30 dBm
+cue_power_mw: 1.0     # P_C = 30 dBm
+noise_mw: 3.981e-11   # 1e7 * 10**-17.4  (-104 dBm over 10 MHz)
+I_thr_mw: 1.0e-7      # interference threshold at the BS per channel
+
+# ---- architectures ----------------------------------------------------------
+# num_hidden_layers counts every hidden FC layer (input->h, then h->h).
+# The original code's num_l = num_hidden_layers - 1.
+teacher:
+  hidden: 2048
+  num_hidden_layers: 6
+  batchnorm: true
+  dropout: 0.1
+  power_act: sigmoid
+student:
+  hidden: 32
+  num_hidden_layers: 4
+  batchnorm: false
+  dropout: 0.0
+  power_act: hard_sigmoid   # clamp(0.5 + 0.125 x, 0, 1); MCU-friendly (ReLU-only graph)
+
+# ---- training ---------------------------------------------------------------
+train:
+  strategy: self            # self | teacher_student | mutual
+  model: student            # for strategy=self: which architecture to train
+  teacher_ckpt: null        # for teacher_student: reuse a trained teacher (else trained first)
+  init_ckpt: null           # warm-start the trained model from this checkpoint (same architecture)
+  epochs: 1000
+  samples_per_epoch: 100000 # training samples (regenerated every `regen_every` epochs)
+  regen_every: 0            # 0 = one fixed training set for all epochs
+  val_samples: 1000
+  batch_size: 8192
+  lr: 1.0e-4
+  lam: [1.0, 0.5, 0.1]      # [SE weight, interference-penalty weight, entropy weight]
+  beta: 0.01                # hybrid loss = (1-beta)*MSE(distill) + beta*unsupervised  (student side)
+  beta_teacher: null        # mutual learning only: teacher's beta. null = same as beta (symmetric, as
+                            # originally run).  With 0.01 the teacher mostly imitates the student and
+                            # collapses to its level; 0.5-1.0 keeps the teacher optimising SE.
+  distill_target: combined  # combined: MSE on a*p (what was run) | separate: MSE on p and on a
+  decision: soft            # decision rule INSIDE the training loss:
+                            #   soft             model A, a*p (what was originally run)
+                            #   straight_through model B: forward onehot(argmax)*p, backward softmax grad
+                            #   gumbel_st        model B with Gumbel noise (exploration), temperature gumbel_tau
+  gumbel_tau: 1.0
+  tau_start: 1.0            # decision=anneal/gumbel_anneal: temperature schedule (geometric)
+  tau_end: 0.1
+  anneal_frac: 0.7          # fraction of epochs over which tau goes tau_start -> tau_end
+  bin_lam: 0.0              # Lee & Schober binarisation penalty weight  -sum|a-0.5|^kappa  (0 = off)
+  bin_kappa: 1.0
+  seed: 47
+  eval_every: 50
+  out_dir: runs
+
+# ---- export / MCU -----------------------------------------------------------
+export:
+  calib_samples: 500        # real normalised CSI samples for INT8 calibration
+  parity_samples: 200
+  header_samples: 20        # fixed test batch stored in mcu/test_data.h
