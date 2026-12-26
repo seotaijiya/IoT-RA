@@ -1,0 +1,126 @@
+{
+  "ckpt": "student.pt",
+  "checkpoint_sha256": "c791396e5caf991a6f734cfd722186691712e7626c364543f049ae8828e06795",
+  "bundle_sha256": "1f5d14a6e3034f46516b7235f512b438c32a58c3649c42f074ff590dbcebee21",
+  "role": "student",
+  "arch": {
+    "hidden": 32,
+    "num_hidden_layers": 4,
+    "batchnorm": false,
+    "dropout": 0.0,
+    "power_act": "hard_sigmoid"
+  },
+  "N": 20,
+  "K": 10,
+  "params": 151580,
+  "norm": {
+    "mean": -25.52575967507638,
+    "std": 2.685724610184181
+  },
+  "keras_vs_torch_maxabs": 2.384185791015625e-06,
+  "tf_version": "2.14.0",
+  "models": {
+    "fp32": {
+      "bytes": 610300,
+      "sha256": "f150298d25a08bdd462101925360f7ebda8e3db53a795ba5ea6b1dcad3ee8747",
+      "max_abs_prob_err": 4.544854164123535e-07,
+      "max_abs_power_err": 6.4373016357421875e-06,
+      "argmax_channel_agreement": 1.0,
+      "io": {
+        "input": {
+          "shape": [
+            1,
+            10,
+            21,
+            21
+          ],
+          "dtype": "float32",
+          "quant": [
+            0.0,
+            0.0
+          ]
+        },
+        "probs": {
+          "index": 22,
+          "dtype": "float32",
+          "quant": [
+            0.0,
+            0.0
+          ]
+        },
+        "power": {
+          "index": 26,
+          "dtype": "float32",
+          "quant": [
+            0.0,
+            0.0
+          ]
+        },
+        "arena_bytes_hint": null
+      },
+      "ops": [
+        "FULLY_CONNECTED",
+        "RESHAPE",
+        "SOFTMAX",
+        "SUB"
+      ]
+    },
+    "int8": {
+      "bytes": 157648,
+      "sha256": "232a0e802fb9cdc1781732e37f1495dd219a8721f0eac2f664e294ceee7e0696",
+      "max_abs_prob_err": 0.030831612646579742,
+      "max_abs_power_err": 0.1336601823568344,
+      "argmax_channel_agreement": 0.85225,
+      "io": {
+        "input": {
+          "shape": [
+            1,
+            10,
+            21,
+            21
+          ],
+          "dtype": "int8",
+          "quant": [
+            0.04301624372601509,
+            -6.0
+          ]
+        },
+        "probs": {
+          "index": 23,
+          "dtype": "int8",
+          "quant": [
+            0.00390625,
+            -128.0
+          ]
+        },
+        "power": {
+          "index": 27,
+          "dtype": "int8",
+          "quant": [
+            0.003921568859368563,
+            -128.0
+          ]
+        },
+        "arena_bytes_hint": null
+      },
+      "ops": [
+        "FULLY_CONNECTED",
+        "RESHAPE",
+        "SOFTMAX",
+        "SUB"
+      ]
+    }
+  },
+  "header_sha256": {
+    "e2e_data.h": "e3a87f3a2250a912fb206e581274004d9051c43a04e020bda4d0d105a0ff6a93",
+    "model_data.h": "49e87bb6880c2abac10f4fd37d40dbc1c11597189987e2d1210fba2871e33745",
+    "model_data_fp32.h": "078aae568dc6e0115dca6111839f7ec5b3a08908e50098044a878da496c74600",
+    "test_data.h": "19057fb5be8f53099174a1d6f3b1a2c0d9951a25f14b1a4ab32368bd2d1a7564"
+  },
+  "mcu_headers": [
+    "mcu\\e2e_data.h",
+    "mcu\\model_data.h",
+    "mcu\\model_data_fp32.h",
+    "mcu\\test_data.h"
+  ]
+}
