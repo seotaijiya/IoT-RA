@@ -1,0 +1,9 @@
+method,beta_student,val_soft_proj_se,seed,epochs
+TS,0.02,1.738,47,300
+TS,0.1,1.7381,47,300
+TS,0.5,1.639,47,300
+TS,1,1.563,47,300
+Online,0.02,1.654,47,300
+Online,0.1,1.6666,47,300
+Online,0.5,1.621,47,300
+Online,1,1.553,47,300
