@@ -1,0 +1,64 @@
+N: 20
+K: 10
+area_m: 200.0
+d2d_max_dist_m: 200.0
+min_dist_m: 3.0
+pl_slope_db: 38.0
+pl_const_db: 34.5
+tx_max_mw: 1.0
+cue_power_mw: 1.0
+noise_mw: 3.981e-11
+I_thr_mw: 3.981e-11
+teacher:
+  hidden: 2048
+  num_hidden_layers: 6
+  batchnorm: true
+  dropout: 0.1
+  power_act: sigmoid
+student:
+  hidden: 32
+  num_hidden_layers: 4
+  batchnorm: false
+  dropout: 0.0
+  power_act: hard_sigmoid
+train:
+  strategy: self
+  model: student
+  teacher_ckpt: null
+  init_ckpt: null
+  epochs: 1000
+  samples_per_epoch: 100000
+  regen_every: 10
+  val_samples: 1000
+  batch_size: 8192
+  lr: 0.0001
+  lam:
+  - 1.0
+  - 0.5
+  - 0.0
+  beta: 0.1
+  beta_teacher: 1.0
+  distill_target: combined
+  decision: soft
+  gumbel_tau: 1.0
+  tau_start: 1.0
+  tau_end: 0.1
+  anneal_frac: 0.7
+  bin_lam: 0.0
+  bin_kappa: 1.0
+  seed: 47
+  eval_every: 50
+  out_dir: runs
+  project_in_loss: true
+  distill_norm: relative
+  penalty_norm: false
+  torch_data: false
+  independent_data_seeds: true
+  kd_until: 1.0
+  active_range: null
+export:
+  calib_samples: 500
+  parity_samples: 200
+  header_samples: 20
+  e2e_samples: 2
+  guard: 1.0e-05
